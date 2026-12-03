@@ -870,41 +870,85 @@ $$('.hero [data-rev]').forEach((el,i)=>{el.style.transitionDelay=(i*90)+'ms';});
 setTimeout(()=>$$('.hero [data-rev]').forEach(el=>el.classList.add('in')),80);
 
 /* ---------- Web Audio: бубен и дрон камлания ---------- */
-let actx=null,master=null,droneStop=null;
+let actx=null,master=null,droneStop=null,noiseBuf=null;
 function audio(){
   if(actx) return actx;
   actx=new (window.AudioContext||window.webkitAudioContext)();
   const comp=actx.createDynamicsCompressor();
+  // мягкая компрессия: не съедает атаку удара
+  comp.threshold.value=-6;comp.knee.value=14;comp.ratio.value=3;
+  comp.attack.value=.003;comp.release.value=.25;
   master=actx.createGain();master.gain.value=.9;
   master.connect(comp);comp.connect(actx.destination);
   return actx;
 }
-function drumHit(){
-  const ctx=audio(),t=ctx.currentTime;
-  // мембрана: синус с падением высоты
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  const f=105+Math.random()*14;
-  o.type='sine';
-  o.frequency.setValueAtTime(f,t);
-  o.frequency.exponentialRampToValueAtTime(44,t+.38);
-  g.gain.setValueAtTime(.95,t);
-  g.gain.exponentialRampToValueAtTime(.001,t+.55);
-  o.connect(g).connect(master);o.start(t);o.stop(t+.6);
-  // шлепок: короткий шум через полосовой фильтр
-  const len=ctx.sampleRate*.1,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  const n=ctx.createBufferSource();n.buffer=buf;
-  const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=750+Math.random()*250;bp.Q.value=1.1;
-  const ng=ctx.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.09);
-  n.connect(bp).connect(ng).connect(master);n.start(t);
-  // лёгкий звон подвесок
-  [2350,3150].forEach((fr,i)=>{
-    const bo=ctx.createOscillator(),bg=ctx.createGain();
-    bo.type='sine';bo.frequency.value=fr;
-    bg.gain.setValueAtTime(.05,t);bg.gain.exponentialRampToValueAtTime(.0005,t+.07+i*.02);
-    bo.connect(bg).connect(master);bo.start(t);bo.stop(t+.12);
-  });
+// общий буфер шума — создаётся один раз, чтобы удар не аллоцировал память
+function noise(){
+  const ctx=audio();
+  if(noiseBuf) return noiseBuf;
+  const len=Math.floor(ctx.sampleRate*1.5);
+  noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const d=noiseBuf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  return noiseBuf;
 }
+function drumHit(){
+  const ctx=audio();
+  if(ctx.state==='suspended') ctx.resume();
+  const t=ctx.currentTime;
+  // общий выход одного удара
+  const out=ctx.createGain();out.gain.value=1;out.connect(master);
+
+  // 1. ТЕЛО МЕМБРАНЫ: три моды с падением высоты.
+  //    Основная ~150 Гц слышна уже на ноутбучных динамиках,
+  //    обертоны дают «кожаную» атаку.
+  const base=148+Math.random()*22;
+  [[1,.66,.42],[1.95,.33,.26],[3.1,.17,.15]].forEach(([mul,vol,dec])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';
+    const f=base*mul;
+    o.frequency.setValueAtTime(f*1.6,t);              // щелчок натяжения
+    o.frequency.exponentialRampToValueAtTime(f,t+.035);
+    o.frequency.exponentialRampToValueAtTime(f*.82,t+dec);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(vol,t+.004);
+    g.gain.exponentialRampToValueAtTime(.0006,t+dec);
+    o.connect(g).connect(out);o.start(t);o.stop(t+dec+.05);
+  });
+
+  // 2. УДАР КОЛОТУШКИ: широкий шумовой щелчок 500–2600 Гц
+  const slap=ctx.createBufferSource();slap.buffer=noise();
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=520;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=rnd(2000,2800);
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(.45,t);
+  ng.gain.exponentialRampToValueAtTime(.0012,t+.085);
+  slap.connect(hp).connect(lp).connect(ng).connect(out);
+  slap.start(t);slap.stop(t+.1);
+
+  // 3. КОРПУС: узкий резонанс ~340 Гц, короткий «бум»
+  const bod=ctx.createBufferSource();bod.buffer=noise();
+  const bp=ctx.createBiquadFilter();bp.type='bandpass';
+  bp.frequency.value=320+Math.random()*60;bp.Q.value=3.2;
+  const bg=ctx.createGain();
+  bg.gain.setValueAtTime(.3,t);
+  bg.gain.exponentialRampToValueAtTime(.0008,t+.16);
+  bod.connect(bp).connect(bg).connect(out);
+  bod.start(t);bod.stop(t+.2);
+
+  // 4. ЗВОН ПОДВЕСОК на ободе
+  [2340,3110,4180].forEach((fr,i)=>{
+    const bo=ctx.createOscillator(),bg2=ctx.createGain();
+    bo.type='sine';bo.frequency.value=fr*rnd(.995,1.005);
+    bg2.gain.setValueAtTime(.045,t);
+    bg2.gain.exponentialRampToValueAtTime(.0004,t+.09+i*.03);
+    bo.connect(bg2).connect(out);bo.start(t);bo.stop(t+.16+i*.03);
+  });
+
+  // подчистить узел, когда удар отзвучал
+  setTimeout(()=>out.disconnect(),900);
+}
+function rnd(a,b){return a+Math.random()*(b-a);}
 function startDrone(){
   const ctx=audio(),t=ctx.currentTime,nodes=[];
   const g=ctx.createGain();g.gain.setValueAtTime(0,t);
