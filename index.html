@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Баир Очиров — бурятский шаман · Улан-Удэ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600&family=Cormorant:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+/* ============ базовые токены ============ */
+@property --accent { syntax:'<color>'; inherits:true; initial-value:#D4562C; }
+@property --gold   { syntax:'<color>'; inherits:true; initial-value:#E3A85B; }
+
+:root{
+  --ink:#F2EBDB;
+  --mut:rgba(242,235,219,.56);
+  --line:rgba(242,235,219,.13);
+  --f-d:'Unbounded',sans-serif;
+  --f-b:'Golos Text',sans-serif;
+  --f-s:'Cormorant',serif;
+  --ez:cubic-bezier(.22,.8,.24,1);
+}
+html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:92px}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:#D4562C;color:#140A06}
+
+body{
+  /* темы меняются по скроллу — секции несут data-theme */
+  --accent:#D4562C; --gold:#E3A85B; --bg:#0B0907;
+  background-color:var(--bg);
+  color:var(--ink);
+  font:400 17px/1.72 var(--f-b);
+  overflow-x:hidden;
+  transition:background-color .9s ease, --accent .9s ease, --gold .9s ease;
+  -webkit-font-smoothing:antialiased;
+}
+body[data-theme="sky"]  {--accent:#7FA6BF; --gold:#A9C3D3; --bg:#07090D}
+body[data-theme="fire"] {--accent:#E0642F; --gold:#EFAF5C; --bg:#0D0806}
+body[data-theme="gold"] {--accent:#E3A85B; --gold:#D4562C; --bg:#0C0A07}
+body.kamlanie           {--accent:#F0512B; --gold:#F2B45C}
+
+/* атмосферная цветная подсветка, реагирующая на тему */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 620px at 78% -6%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 70%),
+    radial-gradient(900px 700px at -8% 106%, color-mix(in oklab, var(--gold) 8%, transparent), transparent 70%);
+}
+
+/* плёночное зерно поверх всего */
+.grain{
+  position:fixed;inset:-60%;width:220%;height:220%;z-index:80;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/></svg>");
+  animation:grain 7s steps(8) infinite;
+}
+@keyframes grain{
+  0%,100%{transform:translate(0,0)}12%{transform:translate(-2%,3%)}25%{transform:translate(3%,-2%)}
+  37%{transform:translate(-3%,-3%)}50%{transform:translate(2%,2%)}62%{transform:translate(-1%,2%)}
+  75%{transform:translate(3%,1%)}87%{transform:translate(-2%,-1%)}
+}
+
+#embers{position:fixed;inset:0;z-index:1;pointer-events:none}
+main,footer,header{position:relative;z-index:2}
+
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+
+/* ============ навигация ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  border-bottom:1px solid transparent;
+  transition:background-color .4s,border-color .4s,backdrop-filter .4s;
+}
+.nav.scrolled{background:rgba(10,8,6,.82);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav-in{display:flex;align-items:center;gap:32px;height:76px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo b{font:700 15px var(--f-d);letter-spacing:.06em}
+.logo i{font:500 11px var(--f-b);color:var(--mut);font-style:normal;letter-spacing:.28em;text-transform:uppercase;border-left:1px solid var(--line);padding-left:12px}
+.nav-links{display:flex;gap:28px;margin-left:auto}
+.nav-links a{position:relative;text-decoration:none;font:500 13.5px var(--f-b);letter-spacing:.08em;color:var(--mut);padding:6px 0;transition:color .3s}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--accent);transition:width .35s var(--ez)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  margin-left:8px;text-decoration:none;font:600 12.5px var(--f-b);letter-spacing:.12em;text-transform:uppercase;
+  color:#140A06;background:var(--accent);padding:11px 20px;border-radius:2px;
+  transition:transform .25s var(--ez),background-color .6s;
+}
+.nav-cta:hover{transform:translateY(-2px)}
+.burger{display:none;margin-left:auto;width:40px;height:40px;position:relative}
+.burger span{position:absolute;left:8px;right:8px;height:2px;background:var(--ink);transition:.35s var(--ez)}
+.burger span:first-child{top:15px}.burger span:last-child{top:24px}
+.burger.open span:first-child{top:19px;transform:rotate(45deg)}
+.burger.open span:last-child{top:19px;transform:rotate(-45deg)}
+.mnav{display:none}
+
+/* ============ герой ============ */
+.hero{min-height:100svh;display:flex;align-items:center;position:relative;padding:120px 0 70px;overflow:hidden}
+.ghost{
+  position:absolute;top:50%;right:-.14em;transform:translateY(-50%);
+  writing-mode:vertical-rl;font:900 clamp(90px,13vw,180px)/1 var(--f-d);
+  color:transparent;-webkit-text-stroke:1px color-mix(in oklab,var(--accent) 40%,transparent);
+  letter-spacing:.05em;user-select:none;pointer-events:none;white-space:nowrap;
+  transition:-webkit-text-stroke .9s ease;
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,64px);align-items:center;width:100%}
+.kicker{
+  display:inline-flex;align-items:center;gap:14px;
+  font:600 11px var(--f-b);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);
+  transition:color .9s;
+}
+.kicker::before{content:'';width:44px;height:1px;background:var(--gold);transition:background-color .9s}
+.hero h1{
+  margin:26px 0 10px;font:900 clamp(46px,7.2vw,104px)/0.98 var(--f-d);
+  letter-spacing:-.01em;text-transform:uppercase;
+}
+.hero h1 .hollow{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.hero .sub{font:600 clamp(22px,2.4vw,30px)/1.3 var(--f-s);font-style:italic;color:var(--gold);transition:color .9s}
+.hero .lede{max-width:52ch;margin:24px 0 36px;color:var(--mut);font-size:17.5px}
+.cta-row{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:12px;text-decoration:none;
+  font:600 13px var(--f-b);letter-spacing:.14em;text-transform:uppercase;
+  color:#140A06;background:var(--accent);padding:17px 30px;border-radius:2px;
+  transition:transform .3s var(--ez),box-shadow .3s,background-color .6s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 34px -12px color-mix(in oklab,var(--accent) 55%,transparent)}
+.btn svg{width:16px;height:16px}
+.link-arrow{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:500 14px var(--f-b);letter-spacing:.05em;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:5px;transition:border-color .3s,color .3s}
+.link-arrow svg{width:15px;height:15px;transition:transform .3s var(--ez)}
+.link-arrow:hover{border-color:var(--accent)}
+.link-arrow:hover svg{transform:translateX(5px)}
+
+/* бубен */
+.hero-drum{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+.hero-drum::before{
+  content:'';position:absolute;top:46%;left:50%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,color-mix(in oklab,var(--accent) 24%,transparent),transparent 68%);
+  filter:blur(52px);pointer-events:none;
+}
+.drum-wrap{
+  position:relative;width:min(480px,72vw);aspect-ratio:1;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent;outline:none;
+}
+.drum-wrap:focus-visible{outline:2px dashed var(--gold);outline-offset:14px;border-radius:50%}
+.drum-svg{width:100%;height:100%;filter:drop-shadow(0 34px 60px rgba(0,0,0,.65))}
+.drum-wrap.hit .drum-svg{animation:skin .28s var(--ez)}
+@keyframes skin{30%{transform:scale(.982)}100%{transform:scale(1)}}
+.beater{position:absolute;top:-7%;right:-6%;width:27%;transform:rotate(-18deg);transform-origin:70% 92%;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.drum-wrap.hit .beater{animation:swing .26s var(--ez)}
+@keyframes swing{35%{transform:rotate(7deg)}100%{transform:rotate(-18deg)}}
+.ring{position:absolute;inset:4%;border:2px solid var(--gold);border-radius:50%;pointer-events:none;animation:ringx .8s var(--ez) forwards}
+@keyframes ringx{from{transform:scale(1);opacity:.8}to{transform:scale(1.3);opacity:0}}
+.dots{display:flex;gap:11px}
+.dots i{width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--line);transition:.35s}
+.dots i.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 12px color-mix(in oklab,var(--accent) 70%,transparent)}
+.drum-hint{font:500 12.5px var(--f-b);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center}
+.drum-hint b{color:var(--gold);font-weight:600;transition:color .9s}
+
+/* стихотворение камлания */
+.verse{
+  position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;
+  background:rgba(8,5,3,.78);backdrop-filter:blur(7px);
+  opacity:0;pointer-events:none;transition:opacity .8s;cursor:pointer;text-align:center;padding:0 24px;
+}
+.verse.show{opacity:1;pointer-events:auto}
+.verse p{font:500 clamp(22px,3vw,36px)/1.5 var(--f-s);font-style:italic;opacity:0;transform:translateY(16px);transition:.7s var(--ez)}
+.verse.show p{opacity:1;transform:none}
+.verse.show p:nth-child(2){transition-delay:.45s}
+.verse.show p:nth-child(3){transition-delay:.95s}
+.verse .em{color:var(--gold)}
+.verse small{margin-top:20px;font:500 11px var(--f-b);letter-spacing:.3em;text-transform:uppercase;color:var(--mut);opacity:0;transition:opacity .7s 1.5s}
+.verse.show small{opacity:1}
+
+.scroll-cue{position:absolute;left:clamp(20px,4vw,56px);bottom:26px;display:flex;align-items:center;gap:12px;font:500 11px var(--f-b);letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.scroll-cue svg{width:14px;height:20px;animation:cue 2.2s infinite}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(7px);opacity:.4}}
+
+/* ============ бегущая строка ============ */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:17px 0;position:relative;z-index:2}
+.mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+.marquee.rev .mq-track{animation-direction:reverse}
+.mq-half{display:flex;align-items:center;flex-shrink:0}
+.mq-half span{font:500 13px var(--f-d);letter-spacing:.32em;white-space:nowrap;padding:0 26px;color:var(--accent);transition:color .9s}
+.mq-half span.tr{color:var(--mut);font-family:var(--f-b);font-size:12px;letter-spacing:.4em}
+.mq-half svg{width:15px;height:15px;flex-shrink:0;color:var(--gold);transition:color .9s}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ============ заголовки секций ============ */
+section{padding:clamp(80px,10vw,150px) 0}
+.sh{border-top:1px solid var(--line);padding-top:26px;margin-bottom:clamp(40px,6vw,80px)}
+.sh-k{display:inline-flex;align-items:baseline;gap:16px;font:600 11px var(--f-b);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);transition:color .9s}
+.sh-k i{font:500 13px var(--f-d);font-style:normal;color:var(--accent);transition:color .9s}
+.sh h2{margin-top:20px;font:900 clamp(34px,5vw,66px)/1.04 var(--f-d);text-transform:uppercase;letter-spacing:-.01em;max-width:16ch}
+.sh .sh-l{margin-top:18px;max-width:52ch;color:var(--mut);margin-left:auto}
+
+/* ============ путь ============ */
+.path-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,80px);align-items:start}
+.ph{position:relative;overflow:hidden;background:#0a0806}
+.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(165deg,color-mix(in oklab,var(--accent) 52%,transparent),transparent 62%);mix-blend-mode:color;opacity:.55;transition:opacity .5s}
+.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.28) brightness(.82);transition:transform .8s var(--ez)}
+.ph:hover img{transform:scale(1.05)}
+.ph:hover::after{opacity:.85}
+.portrait{aspect-ratio:3/4}
+figure figcaption{margin-top:14px;font:500 12px var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.path-txt p{color:var(--mut);margin-bottom:1.2em;max-width:60ch}
+.path-txt p b{color:var(--ink);font-weight:600}
+.pull{
+  margin:44px 0;padding-left:26px;border-left:3px solid var(--accent);
+  font:600 clamp(21px,2.3vw,29px)/1.45 var(--f-s);font-style:italic;transition:border-color .9s;
+}
+.pull b{color:var(--gold);font-weight:600;transition:color .9s}
+.tline{list-style:none;margin-top:14px}
+.tline li{position:relative;padding:0 0 26px 34px;border-left:1px solid var(--line)}
+.tline li:last-child{padding-bottom:0}
+.tline li::before{content:'';position:absolute;left:-5px;top:8px;width:8px;height:8px;transform:rotate(45deg);background:var(--accent);transition:background-color .9s}
+.tline b{display:block;font:700 13px var(--f-d);letter-spacing:.08em;color:var(--gold);margin-bottom:4px;transition:color .9s}
+.tline span{color:var(--mut);font-size:15.5px}
+.stats{display:flex;gap:0;margin-top:52px;border-block:1px solid var(--line);flex-wrap:wrap}
+.stats div{flex:1;min-width:180px;padding:26px 28px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:900 clamp(30px,3.4vw,46px) var(--f-d);color:var(--ink)}
+.stats span{font:500 12px var(--f-b);letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+
+/* ============ обряды ============ */
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:38px}
+.chip{
+  border:1px solid var(--line);border-radius:100px;padding:11px 20px;
+  font:500 13px var(--f-b);letter-spacing:.08em;color:var(--mut);
+  transition:color .3s,border-color .3s,background-color .3s;
+}
+.chip sup{font-size:10px;margin-left:6px;color:var(--gold)}
+.chip:hover{color:var(--ink);border-color:var(--mut)}
+.chip.on{color:#140A06;background:var(--accent);border-color:var(--accent);font-weight:600}
+.chip.on sup{color:#140A06}
+.rgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
+.rcard{grid-column:span 6;display:flex;flex-direction:column;border:1px solid var(--line);background:rgba(255,251,240,.015);transition:border-color .4s,background-color .4s}
+.rcard.off{display:none}
+.rcard:hover{border-color:color-mix(in oklab,var(--accent) 60%,var(--line))}
+.rcard .ph{aspect-ratio:16/10}
+.rc-body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.rc-tag{font:600 10.5px var(--f-b);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);transition:color .9s}
+.rc-body h3{font:700 clamp(19px,1.8vw,25px) var(--f-d);text-transform:uppercase;letter-spacing:.01em}
+.rc-body p{color:var(--mut);font-size:15px;flex:1}
+.rc-meta{display:flex;align-items:center;gap:10px;font:500 12.5px var(--f-b);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.rc-meta i{width:14px;height:1px;background:var(--line)}
+.rc-meta svg{width:15px;height:15px;margin-left:auto;color:var(--accent);opacity:0;transform:translateX(-6px);transition:.35s var(--ez)}
+.rcard:hover .rc-meta svg{opacity:1;transform:none}
+
+/* ============ календарь ============ */
+.rows{border-top:1px solid var(--line)}
+.row{
+  display:grid;grid-template-columns:130px 1fr auto auto;gap:26px;align-items:center;
+  padding:26px 18px;border-bottom:1px solid var(--line);
+  transition:background-color .35s,padding-left .35s var(--ez);position:relative;
+}
+.row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);transform:scaleY(0);transition:transform .35s var(--ez)}
+.row:hover{background:rgba(255,251,240,.025);padding-left:30px}
+.row:hover::before{transform:scaleY(1)}
+.row .dt b{display:block;font:900 26px var(--f-d)}
+.row .dt span{font:500 11px var(--f-b);letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.row h3{font:700 clamp(16px,1.6vw,21px) var(--f-d);text-transform:uppercase}
+.row .place{display:block;font:400 14px var(--f-b);color:var(--mut);margin-top:5px}
+.seats{font:600 11.5px var(--f-b);letter-spacing:.16em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--line);border-radius:100px;color:var(--mut);white-space:nowrap}
+.seats.hot{color:var(--gold);border-color:color-mix(in oklab,var(--gold) 45%,transparent)}
+.seats.out{color:var(--mut);text-decoration:line-through}
+.row .btn{padding:13px 22px;font-size:11.5px;white-space:nowrap}
+.btn.ghostb{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghostb:hover{border-color:var(--accent);color:var(--accent);box-shadow:none}
+
+/* ============ истории ============ */
+.stories blockquote{position:relative;margin:0 0 clamp(48px,6vw,72px);max-width:640px}
+.stories blockquote::before{
+  content:'«';position:absolute;left:-.55em;top:-.32em;font:600 120px/1 var(--f-s);
+  color:color-mix(in oklab,var(--accent) 55%,transparent);transition:color .9s;
+}
+.stories blockquote p{font:500 clamp(22px,2.5vw,33px)/1.5 var(--f-s);font-style:italic}
+.stories blockquote:nth-child(2){margin-left:auto;margin-right:6%}
+.stories blockquote:nth-child(3){margin-left:11%}
+.stories cite{display:block;margin-top:18px;font:500 13px var(--f-b);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.stories cite::before{content:'— '}
+
+/* ============ запись ============ */
+.book-grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(32px,5vw,80px);align-items:start}
+.f-field{margin-bottom:22px}
+.f-field label{display:block;font:600 11px var(--f-b);letter-spacing:.28em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.f-field input,.f-field select,.f-field textarea{
+  width:100%;background:transparent;border:1px solid var(--line);border-radius:2px;
+  color:var(--ink);font:400 16px var(--f-b);padding:15px 16px;outline:none;
+  transition:border-color .3s;
+}
+.f-field textarea{resize:vertical;min-height:110px}
+.f-field input::placeholder,.f-field textarea::placeholder{color:rgba(242,235,219,.3)}
+.f-field input:focus,.f-field select:focus,.f-field textarea:focus{border-color:var(--accent)}
+.f-field select{appearance:none;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23B9AF9C' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 16px center}
+.f-field select option{background:#141009}
+.f-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f-field.err input{border-color:#E0522F;animation:shake .3s}
+.f-field .emsg{display:none;color:#E8836A;font-size:12.5px;margin-top:7px}
+.f-field.err .emsg{display:block}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.dar{border:1px solid var(--line);padding:24px 26px;margin:6px 0 26px;border-radius:2px}
+.dar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.dar-head span{font:600 11px var(--f-b);letter-spacing:.28em;text-transform:uppercase;color:var(--mut)}
+.dar-head output{font:900 clamp(22px,2vw,30px) var(--f-d);color:var(--gold);transition:color .9s}
+input[type=range]{width:100%;height:26px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--range-bg,var(--line))}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);border:4px solid #14100A;box-shadow:0 0 0 1px var(--gold);margin-top:-9px;transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid #14100A;box-shadow:0 0 0 1px var(--gold)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+.dar-tier{font:600 15px var(--f-b);color:var(--ink);margin-top:14px}
+.dar-tier.swap{animation:tier .4s var(--ez)}
+@keyframes tier{from{opacity:0;transform:translateY(6px)}}
+.dar-note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.submit{width:100%;justify-content:center;padding:19px;font-size:13px}
+.submit:disabled{opacity:.6;cursor:wait;transform:none}
+.form-done{display:none;border:1px solid color-mix(in oklab,var(--gold) 45%,transparent);padding:44px 38px;text-align:center}
+.form-done svg{width:40px;height:40px;color:var(--gold);margin:0 auto 18px}
+.form-done h3{font:700 20px var(--f-d);text-transform:uppercase;margin-bottom:12px}
+.form-done p{color:var(--mut);max-width:42ch;margin:0 auto 24px}
+.sent form,.sent .dar-wrap-title{display:none}
+.sent .form-done{display:block}
+
+.aside h3{font:700 19px var(--f-d);text-transform:uppercase;margin-bottom:26px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 24px 52px;color:var(--mut);font-size:15px}
+.steps li b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.steps li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:2px;
+  font:700 13px var(--f-d);color:var(--accent);transition:color .9s;
+}
+.aside-contacts{margin-top:34px;border-top:1px solid var(--line);padding-top:26px}
+.aside-contacts a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:500 14.5px var(--f-b);color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:3px;margin:0 22px 14px 0;transition:border-color .3s,color .3s}
+.aside-contacts a:hover{color:var(--gold);border-color:var(--gold)}
+.aside-contacts svg{width:13px;height:13px}
+.aside-note{font-size:12.5px;color:var(--mut);margin-top:12px}
+
+/* ============ подвал ============ */
+footer{border-top:1px solid var(--line);padding:56px 0 40px;background:rgba(0,0,0,.25)}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:44px}
+.f-grid p{color:var(--mut);font-size:14px;max-width:38ch;margin-top:14px}
+.f-grid h4{font:600 11px var(--f-b);letter-spacing:.3em;text-transform:uppercase;color:var(--mut);margin-bottom:18px}
+.f-grid li{list-style:none;margin-bottom:11px}
+.f-grid li a{text-decoration:none;font-size:14.5px;color:var(--ink);transition:color .3s}
+.f-grid li a:hover{color:var(--gold)}
+.f-bottom{border-top:1px solid var(--line);padding-top:26px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
+
+/* ============ тост ============ */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);z-index:90;
+  display:flex;gap:16px;align-items:flex-start;max-width:420px;
+  background:#171208;border:1px solid color-mix(in oklab,var(--gold) 40%,transparent);
+  padding:18px 22px;border-radius:3px;box-shadow:0 24px 60px rgba(0,0,0,.6);
+  transition:transform .55s var(--ez);
+}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{width:22px;height:22px;color:var(--accent);flex-shrink:0;margin-top:2px}
+.toast b{display:block;font:700 14px var(--f-d);margin-bottom:4px}
+.toast p{font-size:13.5px;color:var(--mut);line-height:1.5}
+
+/* ============ появление ============ */
+[data-rev]{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ez),transform .9s var(--ez)}
+[data-rev].in{opacity:1;transform:none}
+
+/* ============ адаптив ============ */
+@media(max-width:1000px){
+  .hero-grid{grid-template-columns:1fr;gap:56px}
+  .ghost{display:none}
+  .path-grid,.book-grid{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:860px){
+  .nav-links,.nav-cta{display:none}
+  .burger{display:block}
+  .mnav{display:block;position:fixed;top:76px;left:0;right:0;z-index:59;background:rgba(10,8,6,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:10px 24px 26px;transform:translateY(-110%);transition:transform .45s var(--ez)}
+  .mnav.open{transform:none}
+  .mnav a{display:block;text-decoration:none;font:600 20px var(--f-d);text-transform:uppercase;padding:15px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+  .rgrid{grid-template-columns:1fr;gap:18px}
+  .rcard{grid-column:auto !important}
+  .row{grid-template-columns:1fr;gap:12px;align-items:start}
+  .row .btn{justify-self:start}
+  .stories blockquote:nth-child(2),.stories blockquote:nth-child(3){margin:0 0 clamp(48px,6vw,72px)}
+  .f-2{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.15s !important}
+  [data-rev]{opacity:1;transform:none}
+  .mq-track{animation:none}
+}
+</style>
+</head>
+<body data-theme="ember">
+
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ навигация ============ -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#hero" aria-label="Наверх">
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" style="transition:stroke .9s">
+        <path d="M20 28C15 24 11 18 11 9M13.5 19L8 17M12 13.5L7 11"/>
+        <path d="M20 28C25 24 29 18 29 9M26.5 19L32 17M28 13.5L33 11"/>
+        <circle cx="20" cy="32" r="4" fill="var(--gold)" stroke="none"/>
+      </svg>
+      <b>Баир Очиров</b><i>шаман</i>
+    </a>
+    <nav class="nav-links">
+      <a href="#path">Путь</a>
+      <a href="#rituals">Обряды</a>
+      <a href="#calendar">Календарь</a>
+      <a href="#stories">Истории</a>
+    </nav>
+    <a class="nav-cta" href="#book">Записаться</a>
+    <button class="burger" id="burger" aria-label="Меню"><span></span><span></span></button>
+  </div>
+</header>
+<nav class="mnav" id="mnav">
+  <a href="#path">Путь</a>
+  <a href="#rituals">Обряды</a>
+  <a href="#calendar">Календарь</a>
+  <a href="#stories">Истории</a>
+  <a href="#book" style="color:var(--accent)">Записаться</a>
+</nav>
+
+<main>
+<!-- ============ герой ============ -->
+<section class="hero" id="hero" data-theme="ember">
+  <div class="ghost" aria-hidden="true">Хүхэ Тэнгэр</div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker" data-rev>Улан-Удэ · Байкал · род хори</span>
+      <h1 data-rev>Баир<br><span class="hollow">Очиров</span></h1>
+      <p class="sub" data-rev>Бурятский шаман, девятое колено</p>
+      <p class="lede" data-rev>Камлания, тахилги и родовые обряды по живым традициям Предбайкалья. Я не обещаю чудес — я открываю разговор, которого ваш род ждал девять поколений.</p>
+      <div class="cta-row" data-rev>
+        <a class="btn" href="#book">Записаться на обряд
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="link-arrow" href="#rituals">Какие бывают обряды
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-drum" data-rev>
+      <div class="drum-wrap" id="drum" role="button" tabindex="0" aria-label="Ударить в ритуальный бубен. Девять ударов открывают камлание.">
+        <svg class="drum-svg" viewBox="0 0 600 600" aria-hidden="true">
+          <defs>
+            <radialGradient id="skin" cx="42%" cy="36%" r="78%">
+              <stop offset="0%" stop-color="#F0E6CE"/><stop offset="55%" stop-color="#E2D2AC"/><stop offset="100%" stop-color="#C4AC7E"/>
+            </radialGradient>
+            <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6B4423"/><stop offset="45%" stop-color="#4A2E16"/><stop offset="100%" stop-color="#2B1A0C"/>
+            </linearGradient>
+            <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+          </defs>
+          <circle cx="300" cy="300" r="292" fill="url(#wood)"/>
+          <circle cx="300" cy="300" r="291" fill="none" stroke="#160D06" stroke-width="5" opacity=".55"/>
+          <circle cx="300" cy="300" r="270" fill="none" stroke="#8A5A2B" stroke-width="2" opacity=".5"/>
+          <circle cx="300" cy="300" r="262" fill="url(#skin)"/>
+          <g filter="url(#soft)">
+            <ellipse cx="222" cy="382" rx="72" ry="42" fill="#B08A4F" opacity=".16"/>
+            <ellipse cx="392" cy="208" rx="62" ry="36" fill="#A97F3F" opacity=".13"/>
+            <ellipse cx="330" cy="474" rx="92" ry="30" fill="#8F6A33" opacity=".12"/>
+          </g>
+          <!-- расписные символы: солнце, древо мира, птицы, волны Байкала -->
+          <g stroke="#B0351F" fill="none" stroke-linecap="round" opacity=".9">
+            <circle cx="300" cy="126" r="23" fill="#B0351F" stroke="none"/>
+            <g stroke-width="5">
+              <line x1="300" y1="95" x2="300" y2="80"/><line x1="300" y1="157" x2="300" y2="172"/>
+              <line x1="269" y1="126" x2="254" y2="126"/><line x1="331" y1="126" x2="346" y2="126"/>
+              <line x1="278" y1="104" x2="268" y2="94"/><line x1="322" y1="104" x2="332" y2="94"/>
+              <line x1="278" y1="148" x2="268" y2="158"/><line x1="322" y1="148" x2="332" y2="158"/>
+            </g>
+            <g stroke-width="7">
+              <path d="M300 206V336"/>
+              <path d="M300 232C266 224 244 206 232 178"/><path d="M300 232C334 224 356 206 368 178"/>
+              <path d="M300 268C258 260 234 242 220 214"/><path d="M300 268C342 260 366 242 380 214"/>
+              <path d="M300 336C278 356 252 366 226 370"/><path d="M300 336C322 356 348 366 374 370"/>
+              <path d="M300 336v22"/>
+            </g>
+            <g stroke-width="6">
+              <path d="M142 246q11-13 22 0q11-13 22 0"/>
+              <path d="M414 246q11-13 22 0q11-13 22 0"/>
+              <path d="M172 428q33-22 66 0t66 0t66 0t58 0"/>
+              <path d="M206 462q27-16 54 0t54 0t54 0" opacity=".65"/>
+            </g>
+          </g>
+          <!-- девять шляпок-украшений на ободе -->
+          <g fill="#D9A75E">
+            <circle cx="300" cy="29" r="6"/><circle cx="300" cy="29" r="6" transform="rotate(40 300 300)"/>
+            <circle cx="300" cy="29" r="6" transform="rotate(80 300 300)"/><circle cx="300" cy="29" r="6" transform="rotate(120 300 300)"/>
+            <circle cx="300" cy="29" r="6" transform="rotate(160 300 300)"/><circle cx="300" cy="29" r="6" transform="rotate(200 300 300)"/>
+            <circle cx="300" cy="29" r="6" transform="rotate(240 300 300)"/><circle cx="300" cy="29" r="6" transform="rotate(280 300 300)"/>
+            <circle cx="300" cy="29" r="6" transform="rotate(320 300 300)"/>
+          </g>
+        </svg>
+        <svg class="beater" viewBox="0 0 120 220" aria-hidden="true">
+          <line x1="60" y1="34" x2="60" y2="204" stroke="#6B4423" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="60" cy="30" rx="27" ry="31" fill="#E2D4B6"/>
+          <path d="M37 20q23-13 46 0M35 32q25-11 50 0M37 44q23 11 46 0" stroke="#B9A87F" stroke-width="2.5" fill="none"/>
+        </svg>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="drum-hint">Ударьте по хэнгэрэгу · <b>девять ударов</b> откроют камлание</p>
+    </div>
+  </div>
+
+  <div class="verse" id="verse" role="status" title="Нажмите, чтобы завершить">
+    <p>Девять ударов — девять небес услышали.</p>
+    <p>Духи предков встали за плечами.</p>
+    <p class="em">Теперь говорите вы.</p>
+    <small>камлание завершится само</small>
+  </div>
+
+  <div class="scroll-cue">
+    <svg viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="18" rx="6"/><line x1="7" y1="5" x2="7" y2="9" stroke-linecap="round"/></svg>
+    листайте вниз
+  </div>
+</section>
+
+<!-- ============ бегущая строка ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="mq-track" id="mq1"></div>
+</div>
+
+<!-- ============ путь ============ -->
+<section id="path" data-theme="sky">
+  <div class="wrap">
+    <header class="sh" data-rev>
+      <span class="sh-k"><i>01</i>Путь</span>
+      <h2>Девятое колено</h2>
+      <p class="sh-l">Шамана не выбирают — его выбирают духи. Мой род носил бубен через запреты, войны и девяносто лет тишины.</p>
+    </header>
+    <div class="path-grid">
+      <figure data-rev>
+        <div class="ph portrait"><img src="https://picsum.photos/seed/shaman-baikal/840/1120.jpg" alt="Портрет шамана у озера Байкал" loading="lazy"></div>
+        <figcaption>Камлание на Сагаалган · Кижингинская долина, 2024</figcaption>
+      </figure>
+      <div class="path-txt">
+        <p data-rev>Мой прадед Хара-Одёй камлал в долине Уды, и старики до сих пор сравнивают с ним каждого, кто берёт в руки бубен. Дед девяносто лет хранил хэнгэрэг в дупле лиственницы — время было такое, что громче молчания ничего не звучало.</p>
+        <p data-rev>В <b>1998 году меня нашла шаманская болезнь</b> — девять дней без сна, голоса рек, сны на языке, которого я не учил. Учитель из Окинской долины сказал тогда: «Бубен сам выбрал руку. Не спорь».</p>
+        <p data-rev>Сегодня я провожу обряды в Улан-Удэ и на местах силы Бурятии — и делаю это так, как делали до меня: <b>с огнём, подношениями и уважением к каждому духу по имени</b>.</p>
+        <blockquote class="pull" data-rev>«Шаман не творит чудеса. Шаман — <b>переводчик</b> между вашим родом и девятью небесами»</blockquote>
+        <ul class="tline" data-rev>
+          <li><b>Начало XX века</b><span>Прадед Хара-Одёй — шаман рода хори, долина Уды</span></li>
+          <li><b>1937–1974</b><span>Бубен спрятан в лиственнице, род хранит традиции втайне</span></li>
+          <li><b>1998</b><span>Шаманская болезнь: девять дней, голоса предков</span></li>
+          <li><b>2003</b><span>Первое самостоятельное камлание у горы Буха-Шулун</span></li>
+          <li><b>Сегодня</b><span>Практикующий шаман, работаю с людьми со всей Сибири</span></li>
+        </ul>
+        <div class="stats" data-rev>
+          <div><b>9</b><span>колен рода</span></div>
+          <div><b>22</b><span>года практики</span></div>
+          <div><b>300+</b><span>проведённых обрядов</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ обряды ============ -->
+<section id="rituals" data-theme="fire">
+  <div class="wrap">
+    <header class="sh" data-rev>
+      <span class="sh-k"><i>02</i>Обряды</span>
+      <h2>Что я провожу</h2>
+      <p class="sh-l">Обряд подбирает не прайс, а ваш вопрос и то, что скажут духи. Здесь — то, с чем ко мне чаще всего приходят.</p>
+    </header>
+    <div class="chips" data-rev>
+      <button class="chip on" data-f="all">Все<sup>7</sup></button>
+      <button class="chip" data-f="personal">Личные<sup>2</sup></button>
+      <button class="chip" data-f="rod">Род и дом<sup>2</sup></button>
+      <button class="chip" data-f="divination">Гадания<sup>1</sup></button>
+      <button class="chip" data-f="seasonal">Сезонные<sup>2</sup></button>
+    </div>
+    <div class="rgrid" id="rgrid">
+      <article class="rcard" data-cat="personal" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/kamlanie-fire/1200/560.jpg" alt="Очаг во время камлания" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Личное</span><h3>Камлание</h3>
+        <p>Путешествие в мир духов ради ответа или помощи. Вы приходите с вопросом — я иду за ответом. Самый глубокий из личных обрядов: бубен, огонь, девять небес.</p>
+        <div class="rc-meta"><span>3–5 часов</span><i></i><span>у очага</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="rod" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/rod-ritual/900/620.jpg" alt="Родовой обряд" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Род и дом</span><h3>Родовой обряд</h3>
+        <p>Снимаем груз рода: непроговорённое, неданное, неотпущенное. Работаем с девятью поколениями — теми, кто был, и теми, кто будет.</p>
+        <div class="rc-meta"><span>4–6 часов</span><i></i><span>очаг · семья</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="divination" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/scapula-omen/800/620.jpg" alt="Гадание на бараньей лопатке" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Гадания</span><h3>Гадание на лопатке</h3>
+        <p>Баранья лопатка отвечает на один вопрос — честно и без украшений.</p>
+        <div class="rc-meta"><span>1 час</span><i></i><span>один вопрос</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="seasonal" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/oboo-baikal/1200/560.jpg" alt="Обоо — священная пирамида у Байкала" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Сезонные</span><h3>Обоо тахилга</h3>
+        <p>Подношение духам местности: у скалы, у перевала, у воды. Коллективный обряд — сила в круге. Провожу в местах силы Бурятии, запись открытая.</p>
+        <div class="rc-meta"><span>3 часа</span><i></i><span>место силы</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="rod" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/home-cleanse/900/620.jpg" alt="Очищение дома" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Род и дом</span><h3>Очищение дома</h3>
+        <p>Дом копит не меньше людей. Обряд возвращает месту тишину.</p>
+        <div class="rc-meta"><span>2 часа</span><i></i><span>с выездом</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="personal" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/road-blessing/900/620.jpg" alt="Обряд на дорогу" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Личное</span><h3>Обряд на дорогу</h3>
+        <p>Дальняя дорога начинается не с билета, а с разрешения духов пути.</p>
+        <div class="rc-meta"><span>40 минут</span><i></i><span>перед отъездом</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+      <article class="rcard" data-cat="seasonal" data-rev>
+        <div class="ph"><img src="https://picsum.photos/seed/sagaalgan-white/1200/560.jpg" alt="Сагаалган — встреча Белого месяца" loading="lazy"></div>
+        <div class="rc-body"><span class="rc-tag">Сезонные</span><h3>Сагаалган</h3>
+        <p>Встреча Белого месяца: молоко, хадаги, первый обряд года. Открытый обряд для всех, кто хочет начать год с чистого неба над головой.</p>
+        <div class="rc-meta"><span>февраль</span><i></i><span>раз в год</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ календарь ============ -->
+<section id="calendar" data-theme="gold">
+  <div class="wrap">
+    <header class="sh" data-rev>
+      <span class="sh-k"><i>03</i>Календарь</span>
+      <h2>Ближайшие обряды</h2>
+      <p class="sh-l">Коллективные тахилги и открытые камлания. Личные обряды согласуются лично — пишите в любое время.</p>
+    </header>
+    <div class="rows" data-rev>
+      <div class="row">
+        <div class="dt"><b>14</b><span>июня</span></div>
+        <div><h3>Обоо тахилга</h3><span class="place">Долина реки Уды, родовое обоо</span></div>
+        <span class="seats hot">Осталось 6 мест</span>
+        <button class="btn" data-goto="oboo">Записаться</button>
+      </div>
+      <div class="row">
+        <div class="dt"><b>28</b><span>июня</span></div>
+        <div><h3>Ночное камлание</h3><span class="place">Ольхон, мыс Хобой</span></div>
+        <span class="seats hot">Осталось 3 места</span>
+        <button class="btn" data-goto="kam">Записаться</button>
+      </div>
+      <div class="row">
+        <div class="dt"><b>19</b><span>июля</span></div>
+        <div><h3>Тахилга на Сурхарбан</h3><span class="place">Село Хоринск, праздничное поле</span></div>
+        <span class="seats out">Мест нет</span>
+        <button class="btn ghostb" id="waitlist">Лист ожидания</button>
+      </div>
+      <div class="row">
+        <div class="dt"><b>03</b><span>августа</span></div>
+        <div><h3>День одного вопроса</h3><span class="place">Улан-Удэ, дом обрядов · гадание на лопатке</span></div>
+        <span class="seats">Осталось 8 мест</span>
+        <button class="btn" data-goto="lapatka">Записаться</button>
+      </div>
+      <div class="row">
+        <div class="dt"><b>24</b><span>августа</span></div>
+        <div><h3>Очищение дома</h3><span class="place">Улан-Удэ и окрестности · выездной день</span></div>
+        <span class="seats">Осталось 4 места</span>
+        <button class="btn" data-goto="home">Записаться</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ вторая бегущая строка ============ -->
+<div class="marquee rev" aria-hidden="true">
+  <div class="mq-track" id="mq2"></div>
+</div>
+
+<!-- ============ истории ============ -->
+<section id="stories" data-theme="sky">
+  <div class="wrap">
+    <header class="sh" data-rev>
+      <span class="sh-k"><i>04</i>Истории</span>
+      <h2>Что говорят люди</h2>
+    </header>
+    <div class="stories">
+      <blockquote data-rev>
+        <p>После родового обряда я впервые за много лет перестал просыпаться в четыре утра с чувством, что не успел. Не знаю, как это работает. Знаю, что работает.</p>
+        <cite>Доржи, 41 · Улан-Удэ</cite>
+      </blockquote>
+      <blockquote data-rev>
+        <p>Я скептик и врач. Приехала из любопытства — увезла тишину в голове, которую не давали никакие отпуска.</p>
+        <cite>Арюна, 34 · Иркутск</cite>
+      </blockquote>
+      <blockquote data-rev>
+        <p>Баир сказал то, чего не мог знать никто. Я до сих пор не понимаю, как. Но обряд перед переездом мы сделали — и дорога была лёгкой.</p>
+        <cite>Максим, 29 · Москва</cite>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ============ запись ============ -->
+<section id="book" data-theme="fire">
+  <div class="wrap">
+    <header class="sh" data-rev>
+      <span class="sh-k"><i>05</i>Запись</span>
+      <h2>Договориться с духами — просто написать мне</h2>
+      <p class="sh-l">Опишите ситуацию своими словами — дальше я сам пойму, какой обряд нужен и когда его проводить.</p>
+    </header>
+    <div class="book-grid">
+      <div id="formBlock" data-rev>
+        <form id="bookForm" novalidate>
+          <div class="f-2">
+            <div class="f-field" id="fName">
+              <label for="inName">Как вас зовут</label>
+              <input id="inName" type="text" autocomplete="name" placeholder="Имя">
+              <span class="emsg">Подскажите духам ваше имя — без него обряд не начать.</span>
+            </div>
+            <div class="f-field" id="fContact">
+              <label for="inContact">Телефон или Telegram</label>
+              <input id="inContact" type="text" autocomplete="tel" placeholder="+7 ·· ··· ·· ·· или @ник">
+              <span class="emsg">Нужен способ связаться с вами.</span>
+            </div>
+          </div>
+          <div class="f-field">
+            <label for="inRitual">Какой обряд вас интересует</label>
+            <select id="inRitual">
+              <option value="unknown">Пока не знаю — посоветуйте</option>
+              <option value="kam">Камлание</option>
+              <option value="rod">Родовой обряд</option>
+              <option value="home">Очищение дома</option>
+              <option value="lapatka">Гадание на лопатке</option>
+              <option value="oboo">Обоо тахилга</option>
+              <option value="road">Обряд на дорогу</option>
+              <option value="sagaal">Сагаалган</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label for="inMsg">Ваша ситуация</label>
+            <textarea id="inMsg" rows="4" placeholder=""></textarea>
+          </div>
+          <div class="dar">
+            <div class="dar-head"><span>Размер дара</span><output id="darOut">3 000 ₽</output></div>
+            <input type="range" id="dar" min="500" max="10000" step="250" value="3000" aria-label="Размер дара">
+            <p class="dar-tier" id="darTier">Хадаг, благовония, молоко и чай</p>
+            <p class="dar-note">Дар — не цена обряда. Он определяется вашими возможностями; полный список подношений я подскажу сам.</p>
+          </div>
+          <button class="btn submit" id="submitBtn" type="submit">Отправить заявку
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="form-done">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 4 6 6.6 6 10.4a6 6 0 1 1-12 0C6 8.6 9 6 12 2z"/><path d="M12 9.5c1.6 2 2.6 3.2 2.6 4.9a2.6 2.6 0 1 1-5.2 0c0-1.7 1-2.9 2.6-4.9z"/></svg>
+          <h3>Заявка улетела к духам</h3>
+          <p>Обычно духи отвечают быстро — и я тоже. Свяжусь с вами в течение двух дней.</p>
+          <button class="btn ghostb" id="againBtn">Отправить ещё одну</button>
+        </div>
+      </div>
+      <aside class="aside" data-rev>
+        <h3>Как это устроено</h3>
+        <ol class="steps">
+          <li><b>Вы пишете мне</b>Коротко описываете ситуацию — хоть двумя словами.</li>
+          <li><b>Созваниваемся</b>Я определяю, какой обряд нужен. Иногда духи говорят, что обряд не нужен вовсе — тогда так и говорю.</li>
+          <li><b>Готовитесь</b>Подскажу, что принести: хадаг, молоко, белую пищу. Ничего экзотического.</li>
+          <li><b>Проводим обряд</b>У очага в Улан-Удэ или на месте силы — где скажут духи.</li>
+        </ol>
+        <div class="aside-contacts">
+          <a href="https://t.me/bair_ochirov" target="_blank" rel="noopener">Telegram
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a href="tel:+79025550101">+7 902 555-01-01
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <p class="aside-note">Работаю в Улан-Удэ и на местах силы Кижингинской долины. Срочные случаи — без очереди.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ подвал ============ -->
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <a class="logo" href="#hero">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"><path d="M20 28C15 24 11 18 11 9M13.5 19L8 17M12 13.5L7 11"/><path d="M20 28C25 24 29 18 29 9M26.5 19L32 17M28 13.5L33 11"/><circle cx="20" cy="32" r="4" fill="var(--gold)" stroke="none"/></svg>
+          <b>Баир Очиров</b><i>шаман</i>
+        </a>
+        <p>Живая традиция бурятского шаманства: камлания, тахилги и родовые обряды. Обряды не заменяют медицину и психологическую помощь — они возвращают разговор с родом и небом.</p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <ul>
+          <li><a href="#path">Путь</a></li>
+          <li><a href="#rituals">Обряды</a></li>
+          <li><a href="#calendar">Календарь</a></li>
+          <li><a href="#stories">Истории</a></li>
+          <li><a href="#book">Запись</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Связь</h4>
+        <ul>
+          <li><a href="https://t.me/bair_ochirov" target="_blank" rel="noopener">@bair_ochirov</a></li>
+          <li><a href="tel:+79025550101">+7 902 555-01-01</a></li>
+          <li><a href="#book">Улан-Удэ, дом обрядов</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© 2025 Баир Очиров · С уважением к обычаям предков</span>
+      <span>Мүнхэ хүхэ тэнгэр — вечное синее небо</span>
+    </div>
+  </div>
+</footer>
+
+<!-- тост -->
+<div class="toast" id="toast" role="status">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 4 6 6.6 6 10.4a6 6 0 1 1-12 0C6 8.6 9 6 12 2z"/><path d="M12 9.5c1.6 2 2.6 3.2 2.6 4.9a2.6 2.6 0 1 1-5.2 0c0-1.7 1-2.9 2.6-4.9z"/></svg>
+  <div><b id="toastTitle"></b><p id="toastMsg"></p></div>
+</div>
+
+<script>
+/* ==================================================================
+   Баир Очиров — вся логика страницы. Звук синтезируется на лету,
+   картинок и аудио-файлов не загружается.
+================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- бегущие строки ---------- */
+const orn=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 7 17 12 12 17 7 12Z"/></svg>`;
+function fillMq(el,items){
+  const half=document.createElement('div');half.className='mq-half';
+  for(let r=0;r<3;r++) items.forEach(t=>{
+    const s=document.createElement('span');s.textContent=t;half.appendChild(s);half.insertAdjacentHTML('beforeend',orn);
+  });
+  el.appendChild(half);el.appendChild(half.cloneNode(true));
+}
+fillMq($('#mq1'),['МҮНХЭ ХҮХЭ ТЭНГЭР','вечное синее небо']);
+fillMq($('#mq2'),['ДЕВЯТЬ НЕБЕС','ДЕВЯТЬ УДАРОВ','ДЕВЯТЬ КОЛЕН']);
+ $('#mq2').querySelectorAll('.mq-half span:nth-child(even)').forEach((s,i)=>{ if(i%2) s.classList.add('tr'); });
+
+/* ---------- навигация ---------- */
+const nav=$('#nav'),mnav=$('#mnav'),burger=$('#burger');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40),{passive:true});
+burger.addEventListener('click',()=>{burger.classList.toggle('open');mnav.classList.toggle('open');});
+mnav.addEventListener('click',e=>{if(e.target.tagName==='A'){burger.classList.remove('open');mnav.classList.remove('open');}});
+
+/* ---------- смена тем по скроллу ---------- */
+const themeIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting) document.body.dataset.theme=e.target.dataset.theme;
+}),{rootMargin:'-42% 0px -42% 0px'});
+$$('[data-theme]').forEach(s=>themeIO.observe(s));
+
+/* ---------- появление блоков ---------- */
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');revIO.unobserve(e.target);}
+}),{threshold:.12});
+$$('[data-rev]').forEach(el=>revIO.observe(el));
+// герой — сразу, с каскадом
+$$('.hero [data-rev]').forEach((el,i)=>{el.style.transitionDelay=(i*90)+'ms';});
+setTimeout(()=>$$('.hero [data-rev]').forEach(el=>el.classList.add('in')),80);
+
+/* ---------- Web Audio: бубен и дрон камлания ---------- */
+let actx=null,master=null,droneStop=null;
+function audio(){
+  if(actx) return actx;
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=actx.createDynamicsCompressor();
+  master=actx.createGain();master.gain.value=.9;
+  master.connect(comp);comp.connect(actx.destination);
+  return actx;
+}
+function drumHit(){
+  const ctx=audio(),t=ctx.currentTime;
+  // мембрана: синус с падением высоты
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  const f=105+Math.random()*14;
+  o.type='sine';
+  o.frequency.setValueAtTime(f,t);
+  o.frequency.exponentialRampToValueAtTime(44,t+.38);
+  g.gain.setValueAtTime(.95,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+.55);
+  o.connect(g).connect(master);o.start(t);o.stop(t+.6);
+  // шлепок: короткий шум через полосовой фильтр
+  const len=ctx.sampleRate*.1,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const n=ctx.createBufferSource();n.buffer=buf;
+  const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=750+Math.random()*250;bp.Q.value=1.1;
+  const ng=ctx.createGain();ng.gain.setValueAtTime(.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.09);
+  n.connect(bp).connect(ng).connect(master);n.start(t);
+  // лёгкий звон подвесок
+  [2350,3150].forEach((fr,i)=>{
+    const bo=ctx.createOscillator(),bg=ctx.createGain();
+    bo.type='sine';bo.frequency.value=fr;
+    bg.gain.setValueAtTime(.05,t);bg.gain.exponentialRampToValueAtTime(.0005,t+.07+i*.02);
+    bo.connect(bg).connect(master);bo.start(t);bo.stop(t+.12);
+  });
+}
+function startDrone(){
+  const ctx=audio(),t=ctx.currentTime,nodes=[];
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.2,t+1.6);g.connect(master);
+  // тремор в ритме хоомея
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.frequency.value=5.2;lg.gain.value=.07;
+  lfo.connect(lg).connect(g.gain);lfo.start(t);nodes.push(lfo);
+  [[ 'sine',55,.5],['sine',82.4,.32],['sawtooth',55,.4]].forEach(([type,fr,vol])=>{
+    const o=ctx.createOscillator(),og=ctx.createGain();
+    o.type=type;o.frequency.value=fr;og.gain.value=vol;
+    if(type==='sawtooth'){ // формантная окраска под харгыраа
+      const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=460;bp.Q.value=6;
+      const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+      o.connect(bp).connect(lp).connect(og);
+    } else o.connect(og);
+    og.connect(g);o.start(t);nodes.push(o);
+  });
+  droneStop=()=>{
+    g.gain.cancelScheduledValues(ctx.currentTime);
+    g.gain.setValueAtTime(g.gain.value,ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0,ctx.currentTime+1.4);
+    nodes.forEach(n=>n.stop(ctx.currentTime+1.5));
+  };
+}
+
+/* ---------- угли на canvas ---------- */
+const cv=$('#embers'),cx2=cv.getContext('2d');
+let W=0,H=0,dpr=1,parts=[],vortex=false,mx=-999,my=-999,rafId=null;
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  cx2.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize',resize);resize();
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;},{passive:true});
+function spawn(x,y,burst){
+  const a=Math.random()*Math.PI*2,sp=burst?1+Math.random()*3:0;
+  parts.push({
+    x:x??Math.random()*W, y:y??H+10,
+    vx:burst?Math.cos(a)*sp:(Math.random()-.5)*.25,
+    vy:burst?Math.sin(a)*sp-1:-(.25+Math.random()*.5),
+    r:1+Math.random()*2.4, life:1, decay:.004+Math.random()*.006,
+    hue:20+Math.random()*16, ph:Math.random()*Math.PI*2
+  });
+}
+const TARGET=()=> vortex?150:Math.min(90,W/16);
+function tick(t){
+  cx2.clearRect(0,0,W,H);
+  cx2.globalCompositeOperation='lighter';
+  while(parts.length<TARGET()) spawn();
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];
+    p.ph+=.03;p.life-=p.decay*(vortex?1.4:1);
+    if(p.life<=0||p.y<-20){parts.splice(i,1);continue;}
+    if(vortex){
+      const dx=p.x-W/2,dy=p.y-H/2,d=Math.hypot(dx,dy)+1;
+      p.vx+=(-dy/d)*.06-dx/d*.004;
+      p.vy+=( dx/d)*.06-dy/d*.004;
+    }
+    // угли чуть расступаются перед курсором
+    const dxm=p.x-mx,dym=p.y-my,dm=Math.hypot(dxm,dym);
+    if(dm<110&&dm>0){p.vx+=dxm/dm*.12;p.vy+=dym/dm*.12;}
+    p.x+=p.vx+Math.sin(p.ph)*.25;p.y+=p.vy;
+    p.vx*=.985;p.vy*=.985;
+    const fl=.6+.4*Math.sin(p.ph*2.7);
+    const al=Math.max(0,p.life)*fl;
+    cx2.beginPath();cx2.fillStyle=`hsla(${p.hue},92%,58%,${al*.16})`;
+    cx2.arc(p.x,p.y,p.r*3.4,0,7);cx2.fill();
+    cx2.beginPath();cx2.fillStyle=`hsla(${p.hue+14},95%,66%,${al*.85})`;
+    cx2.arc(p.x,p.y,p.r,0,7);cx2.fill();
+  }
+  rafId=requestAnimationFrame(tick);
+}
+if(!reduced){
+  for(let i=0;i<70;i++){spawn();parts[parts.length-1].y=Math.random()*H;}
+  rafId=requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(rafId);rafId=null;}
+    else if(!rafId) rafId=requestAnimationFrame(tick);
+  });
+}else{ // статичные угли без анимации
+  for(let i=0;i<45;i++){spawn();const p=parts[parts.length-1];p.y=Math.random()*H;
+    cx2.beginPath();cx2.fillStyle=`hsla(${p.hue},92%,58%,.4)`;cx2.arc(p.x,p.y,p.r,0,7);cx2.fill();}
+}
+
+/* ---------- бубен: девять ударов → камлание ---------- */
+const drum=$('#drum'),dots=$('#dots').children,verse=$('#verse');
+let beats=0,kaml=false,kamTimer=null;
+function beat(){
+  if(kaml) return;
+  drumHit();
+  drum.classList.remove('hit');void drum.offsetWidth;drum.classList.add('hit');
+  const r=drum.getBoundingClientRect(),cxp=r.left+r.width/2,cyp=r.top+r.height/2;
+  if(!reduced) for(let i=0;i<26;i++) spawn(cxp+(Math.random()-.5)*r.width*.5,cyp+(Math.random()-.5)*r.width*.5,true);
+  for(let k=0;k<2;k++){
+    const ring=document.createElement('div');ring.className='ring';
+    ring.style.animationDelay=(k*90)+'ms';drum.appendChild(ring);
+    ring.addEventListener('animationend',()=>ring.remove());
+  }
+  beats=Math.min(beats+1,9);
+  [...dots].forEach((d,i)=>d.classList.toggle('on',i<beats));
+  if(beats===9) setTimeout(startKaml,380);
+}
+function startKaml(){
+  if(kaml) return;
+  kaml=true;vortex=true;
+  document.body.classList.add('kamlanie');
+  verse.classList.add('show');
+  if(actx) startDrone();
+  kamTimer=setTimeout(endKaml,7500);
+}
+function endKaml(){
+  if(!kaml) return;
+  kaml=false;vortex=false;beats=0;
+  clearTimeout(kamTimer);
+  document.body.classList.remove('kamlanie');
+  verse.classList.remove('show');
+  [...dots].forEach(d=>d.classList.remove('on'));
+  if(droneStop){droneStop();droneStop=null;}
+}
+drum.addEventListener('pointerdown',beat);
+drum.addEventListener('keydown',e=>{
+  if(e.code==='Enter'||e.code==='Space'){e.preventDefault();beat();}
+});
+verse.addEventListener('click',endKaml);
+
+/* ---------- фильтр обрядов: FLIP-перетасовка за 300 мс ---------- */
+const grid=$('#rgrid'),EASE='cubic-bezier(.25,.8,.25,1)';
+function layoutSpans(vis){
+  const pool=[7,5,4,8,6,6,5,7];let row=0,idx=0;const rows=[[]];
+  vis.forEach(el=>{
+    let s=pool[idx%pool.length];
+    if(row+s>12){rows.push([]);row=0;}
+    rows[rows.length-1].push(el);row+=s;
+    el.style.gridColumn=`span ${s}`;idx++;
+  });
+  const last=rows[rows.length-1];
+  if(last.length===1&&rows.length>1) last[0].style.gridColumn='span 12';
+}
+function filter(cat){
+  const cards=$$('#rgrid .rcard'),before=new Map();
+  cards.forEach(el=>{if(!el.classList.contains('off'))before.set(el,el.getBoundingClientRect());});
+  const vis=cards.filter(el=>cat==='all'||el.dataset.cat===cat);
+  cards.forEach(el=>el.classList.toggle('off',!vis.includes(el)));
+  layoutSpans(vis);
+  const dur=reduced?0:300;
+  vis.forEach(el=>{
+    const b=before.get(el),a=el.getBoundingClientRect();
+    if(!b||b.width===0){
+      el.animate([{opacity:0,transform:'translateY(18px) scale(.98)'},{opacity:1,transform:'none'}],{duration:dur,easing:EASE});
+      return;
+    }
+    const dx=b.left-a.left,dy=b.top-a.top;
+    if(dx||dy) el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:dur,easing:EASE});
+  });
+}
+$$('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  $$('.chip').forEach(c=>c.classList.remove('on'));
+  ch.classList.add('on');
+  filter(ch.dataset.f);
+}));
+
+/* ---------- календарь → форма ---------- */
+$$('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
+  $('#inRitual').value=b.dataset.goto;
+  $('#book').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  toast('Обряд выбран','Дописывайте заявку — остальное я возьму на себя.');
+}));
+ $('#waitlist').addEventListener('click',()=>toast('Лист ожидания','Напишите мне в Telegram — запишу вас первым, если освободится место.'));
+
+/* ---------- печатная машинка в placeholder ---------- */
+const pitches=[
+  'Очищение дома после тяжёлых событий…',
+  'Родовой обряд: снять груз девяти поколений…',
+  'Гадание на лопатке — один честный вопрос…',
+  'Защита перед долгой дорогой…'
+];
+const msg=$('#inMsg');
+if(reduced){msg.placeholder=pitches[0];}
+else{
+  let pi=0,ci=0,del=false;
+  (function type(){
+    const cur=pitches[pi];
+    msg.placeholder=cur.slice(0,ci);
+    if(!del){ci++;if(ci>cur.length){del=true;return setTimeout(type,1900);}}
+    else{ci--;if(ci===0){del=false;pi=(pi+1)%pitches.length;}}
+    setTimeout(type,del?16:42+Math.random()*40);
+  })();
+}
+
+/* ---------- слайдер дара ---------- */
+const dar=$('#dar'),darOut=$('#darOut'),darTier=$('#darTier');
+function tier(v){
+  if(v<1500) return 'Хадаг и благовония';
+  if(v<3500) return 'Хадаг, благовония, молоко и чай';
+  if(v<6500) return 'Всё выше + белая пища и тахилга духам местности';
+  return 'Полное подношение девяти небесам';
+}
+function darUpdate(){
+  const v=+dar.value,p=(v-dar.min)/(dar.max-dar.min)*100;
+  darOut.textContent=v.toLocaleString('ru-RU')+' ₽';
+  const t=tier(v);
+  if(darTier.textContent!==t){
+    darTier.textContent=t;
+    darTier.classList.remove('swap');void darTier.offsetWidth;darTier.classList.add('swap');
+  }
+  dar.style.setProperty('--range-bg',`linear-gradient(90deg,var(--gold) ${p}%,var(--line) ${p}%)`);
+  dar.style.background='none';
+}
+dar.addEventListener('input',darUpdate);darUpdate();
+
+/* ---------- тост ---------- */
+const toastEl=$('#toast');let toastT=null;
+function toast(title,msgT){
+  $('#toastTitle').textContent=title;
+  $('#toastMsg').textContent=msgT;
+  toastEl.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),4600);
+}
+
+/* ---------- форма ---------- */
+const form=$('#bookForm');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const fName=$('#fName'),fContact=$('#fContact');
+  let ok=true;
+  [[$('#inName'),fName],[$('#inContact'),fContact]].forEach(([inp,f])=>{
+    const bad=!inp.value.trim();
+    f.classList.toggle('err',bad);if(bad)ok=false;
+  });
+  if(!ok){toast('Духи просят ещё два слова','Имя и способ связи — минимум, без чего обряд не начать.');return;}
+  const btn=$('#submitBtn');btn.disabled=true;btn.firstChild.textContent='Отправляю…';
+  setTimeout(()=>{
+    $('#formBlock').classList.add('sent');
+    toast('Заявка улетела к духам','Баир ответит в течение двух дней — обычно раньше.');
+    btn.disabled=false;btn.firstChild.textContent='Отправить заявку ';
+  },1100);
+});
+['inName','inContact'].forEach(id=>$('#'+id).addEventListener('input',e=>e.target.closest('.f-field').classList.remove('err')));
+ $('#againBtn').addEventListener('click',()=>{$('#formBlock').classList.remove('sent');form.reset();darUpdate();});
+</script>
+</body>
+</html>
