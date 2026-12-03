@@ -876,10 +876,14 @@ function audio(){
   actx=new (window.AudioContext||window.webkitAudioContext)();
   const comp=actx.createDynamicsCompressor();
   // мягкая компрессия: не съедает атаку удара
-  comp.threshold.value=-6;comp.knee.value=14;comp.ratio.value=3;
+  comp.threshold.value=-4;comp.knee.value=8;comp.ratio.value=2.5;
   comp.attack.value=.003;comp.release.value=.25;
   master=actx.createGain();master.gain.value=.9;
-  master.connect(comp);comp.connect(actx.destination);
+  // лимитер на выходе: бас больше не клиппит
+  const lim=actx.createDynamicsCompressor();
+  lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;
+  lim.attack.value=.0005;lim.release.value=.08;
+  master.connect(comp);comp.connect(lim);lim.connect(actx.destination);
   return actx;
 }
 // общий буфер шума — создаётся один раз, чтобы удар не аллоцировал память
@@ -897,19 +901,36 @@ function drumHit(){
   if(ctx.state==='suspended') ctx.resume();
   const t=ctx.currentTime;
   // общий выход одного удара
-  const out=ctx.createGain();out.gain.value=1;out.connect(master);
+  const out=ctx.createGain();out.gain.value=1;
+  // низкий полог: +4.5 дБ ниже 140 Гц — «мясо» бубна
+  const lowshelf=ctx.createBiquadFilter();
+  lowshelf.type='lowshelf';lowshelf.frequency.value=140;lowshelf.gain.value=4.5;
+  out.connect(lowshelf).connect(master);
+
+  // 0. САБ: глубокий удар в грудь, 55–75 Гц.
+  //    Медленная атака (12 мс) — не щёлкает, а наваливается.
+  const subF=55+Math.random()*20;
+  const so=ctx.createOscillator(),sg=ctx.createGain();
+  so.type='sine';
+  so.frequency.setValueAtTime(subF*1.7,t);
+  so.frequency.exponentialRampToValueAtTime(subF,t+.05);
+  so.frequency.exponentialRampToValueAtTime(subF*.72,t+.62);
+  sg.gain.setValueAtTime(.0001,t);
+  sg.gain.linearRampToValueAtTime(.6,t+.012);
+  sg.gain.exponentialRampToValueAtTime(.0008,t+.72);
+  so.connect(sg).connect(out);so.start(t);so.stop(t+.78);
 
   // 1. ТЕЛО МЕМБРАНЫ: три моды с падением высоты.
-  //    Основная ~150 Гц слышна уже на ноутбучных динамиках,
+  //    Основная ~120 Гц слышна уже на ноутбучных динамиках,
   //    обертоны дают «кожаную» атаку.
-  const base=148+Math.random()*22;
-  [[1,.66,.42],[1.95,.33,.26],[3.1,.17,.15]].forEach(([mul,vol,dec])=>{
+  const base=118+Math.random()*18;
+  [[1,.44,.5],[1.95,.22,.28],[3.1,.13,.15]].forEach(([mul,vol,dec])=>{
     const o=ctx.createOscillator(),g=ctx.createGain();
     o.type='sine';
     const f=base*mul;
     o.frequency.setValueAtTime(f*1.6,t);              // щелчок натяжения
     o.frequency.exponentialRampToValueAtTime(f,t+.035);
-    o.frequency.exponentialRampToValueAtTime(f*.82,t+dec);
+    o.frequency.exponentialRampToValueAtTime(f*.8,t+dec);
     g.gain.setValueAtTime(.0001,t);
     g.gain.linearRampToValueAtTime(vol,t+.004);
     g.gain.exponentialRampToValueAtTime(.0006,t+dec);
@@ -921,7 +942,7 @@ function drumHit(){
   const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=520;
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=rnd(2000,2800);
   const ng=ctx.createGain();
-  ng.gain.setValueAtTime(.45,t);
+  ng.gain.setValueAtTime(.42,t);
   ng.gain.exponentialRampToValueAtTime(.0012,t+.085);
   slap.connect(hp).connect(lp).connect(ng).connect(out);
   slap.start(t);slap.stop(t+.1);
@@ -945,8 +966,8 @@ function drumHit(){
     bo.connect(bg2).connect(out);bo.start(t);bo.stop(t+.16+i*.03);
   });
 
-  // подчистить узел, когда удар отзвучал
-  setTimeout(()=>out.disconnect(),900);
+  // подчистить узлы, когда удар отзвучал
+  setTimeout(()=>{out.disconnect();lowshelf.disconnect();},1000);
 }
 function rnd(a,b){return a+Math.random()*(b-a);}
 function startDrone(){
